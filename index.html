@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hell No, coming soon</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hell No is a hide-and-seek game for phones. Coming soon.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--night:#1c0b17;--red:#b4212b;--deep:#6d1220;--cream:#ffe6c9;--teal:#2f7f7a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--night);color:var(--cream);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,52px)}h3{font-size:22px}p{margin:0;max-width:62ch}
+a{color:inherit}
+#film{position:relative;height:100vh;height:100dvh;min-height:420px;overflow:hidden;background:linear-gradient(#3a0a18,#b4212b 62%,#e8693f 80%,#1c0b17 81%)}
+#film video{object-fit:cover;position:absolute;inset:0;width:100%;height:100%;display:block}
+#film:before,#film:after{content:"";position:absolute;inset-inline:0;height:5%;background:#0c0409;z-index:1}#film:before{top:0}#film:after{bottom:0}
+#film .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0c0409d9,#0c040900 24%,#0c040900 62%,#0c0409c0)}
+#fade{position:absolute;inset:0;background:#0c0409;opacity:0;pointer-events:none}
+.title{position:absolute;z-index:2;bottom:calc(5% + 26px);inset-inline:max(5vw,16px);display:flex;flex-wrap:wrap;align-items:end;gap:16px 32px;text-shadow:0 2px 18px #0c0409aa}
+.title div{flex:1 1 300px}h1{font-size:clamp(48px,6.6vw,88px);line-height:.95}
+.soon{font:400 clamp(24px,3.4vw,40px)/1.1 "Bowlby One",Impact,sans-serif;color:#ff9f7a;margin-top:10px}
+#cap{font-size:clamp(18px,2.2vw,24px);font-weight:600;margin-top:12px;min-height:1.6em}
+button{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 20px;border:2px solid var(--cream);background:#1c0b17cc;color:var(--cream);border-radius:6px;cursor:pointer}
+button:hover{background:var(--cream);color:var(--night)}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header id="film"><video id="v" muted loop playsinline preload="auto" poster="poster.jpg?v=6" aria-label="A short film: people run from a winged devil under a red moon"></video><div id="fade"></div><div class="shade"></div>
+<div class="title"><div><h1>Hell No</h1><p class="soon">Coming soon</p><p id="cap">One devil hunts. Everyone else hides.</p></div><button id="play" type="button">Pause film</button></div>
+</header>
+<script>
+{
+const v=document.getElementById('v'),fade=document.getElementById('fade'),cap=document.getElementById('cap'),btn=document.getElementById('play');
+const shots=[[0,'Thirty seconds. Find somewhere. Anywhere.'],[5,'Run. Hide. Hold your breath.'],[11.2,'Then something lands on the hill.'],[19.2,'Quiet now.'],[28,'One devil hunts. Everyone else hides.'],[31.6]];
+const pick=()=>{const s=innerWidth<innerHeight?'film-tall.mp4?v=6':'film.mp4?v=6';if(!v.src.endsWith('/'+s)){const go=!v.paused||!v.src&&!still;v.src=s;if(go)play()}};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const play=()=>v.play().catch(()=>{});
+const label=()=>btn.textContent=v.paused?'Play film':'Pause film';
+v.onplay=v.onpause=label;btn.onclick=()=>v.paused?play():v.pause();
+let last='';const tick=()=>{const t=v.currentTime;let i=0;while(i<4&&t>=shots[i+1][0])i++;if(!v.paused){if(shots[i][1]!==last)cap.textContent=last=shots[i][1];fade.style.opacity=Math.max(0,1-t/.35,1-(31.6-t)/.3)}else fade.style.opacity=0;requestAnimationFrame(tick)};
+addEventListener('resize',pick);pick();label();tick();
+}
+</script>
+</body></html>
